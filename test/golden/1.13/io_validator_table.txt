@@ -1,0 +1,313 @@
+(block
+  (macrocall
+    GlobalRef(Core.@doc)
+    (string "    " :v "(io::IO)\n\nChecks if the data in `io` conforms to the given regex specified at function definition time.\nIf the input conforms, return `nothing`.\nElse return `(byte, (line, col))` where `byte` is the first invalid byte,\nand `(line, col)` the 1-indexed position of that byte.\nIf the invalid byte is a `\n` byte, `col` is 0.\nIf the input errors due to unexpected EOF, `byte` is `nothing`, and the line and column\ngiven is the last byte in the file.\n")
+    (function
+      (call
+        :v
+        (:: :stream type:TranscodingStream)
+      )
+      (block
+        (=
+          :buffer
+          (.
+            (. :stream (quote :state))
+            (quote :buffer1)
+          )
+        )
+        (=
+          :data
+          (. :buffer (quote :data))
+        )
+        (=
+          (:: :byte :UInt8)
+          UInt8(0)
+        )
+        (=
+          (:: :p :Int)
+          Int64(1)
+        )
+        (=
+          (:: :p_end :Int)
+          (call :sizeof :data)
+        )
+        (=
+          (:: :is_eof :Bool)
+          true
+        )
+        (=
+          (:: :cs :Int)
+          Int64(1)
+        )
+        (=
+          (. :buffer (quote :markpos))
+          Int64(0)
+        )
+        (= :line_num Int64(1))
+        (= :cleared_cols Int64(0))
+        (= :p_newline Int64(0))
+        (= :is_eof false)
+        (macrocall Symbol("@label") :__exec__)
+        (=
+          :is_eof
+          (call :eof :stream)
+        )
+        (=
+          :p
+          (. :buffer (quote :bufferpos))
+        )
+        (=
+          :p_end
+          (call
+            :-
+            (. :buffer (quote :marginpos))
+            Int64(1)
+          )
+        )
+        (macrocall
+          (. :GC (quote Symbol("@preserve")))
+          :data
+          (block
+            (=
+              (::
+                :mem
+                (. :Automa (quote :SizedMemory))
+              )
+              (call type:SizedMemory :data)
+            )
+            (while
+              (&&
+                (call :≤ :p :p_end)
+                (call :> :cs Int64(0))
+              )
+              (block
+                (=
+                  :byte
+                  (call
+                    fn:getindex
+                    :mem
+                    (call :+ :p Int64(0))
+                  )
+                )
+                (macrocall
+                  Symbol("@inbounds")
+                  (=
+                    #g1
+                    (call
+                      :Int
+                      (ref
+                        Matrix{Int8}(256, 9)#f5ab2b25ee2a732c
+                        (call
+                          :+
+                          (call
+                            :<<
+                            (call :- :cs Int64(1))
+                            Int64(8)
+                          )
+                          :byte
+                          Int64(1)
+                        )
+                      )
+                    )
+                  )
+                )
+                (macrocall
+                  Symbol("@inbounds")
+                  (=
+                    :cs
+                    (call
+                      :Int
+                      (ref
+                        Matrix{Int8}(256, 9)#1cd76c51bc270751
+                        (call
+                          :+
+                          (call
+                            :<<
+                            (call :- :cs Int64(1))
+                            Int64(8)
+                          )
+                          :byte
+                          Int64(1)
+                        )
+                      )
+                    )
+                  )
+                )
+                (if
+                  (call :(==) #g1 Int8(1))
+                  (block
+                    (+= :line_num Int64(1))
+                    (= :cleared_cols Int64(0))
+                    (= :p_newline :p)
+                  )
+                  (tuple)
+                )
+                (+= :p Int64(1))
+              )
+            )
+            (if
+              (&&
+                :is_eof
+                (&&
+                  (call :> :p :p_end)
+                  (&&
+                    (call :> :cs Int64(4))
+                    (||
+                      (block
+                        (call
+                          :&
+                          (call :< :cs Int64(69))
+                          (call
+                            :isodd
+                            (call
+                              :>>>
+                              UInt64(11)
+                              (call
+                                :&
+                                (call :- :cs Int64(5))
+                                Int64(63)
+                              )
+                            )
+                          )
+                        )
+                      )
+                      false
+                    )
+                  )
+                )
+              )
+              (block
+                (if
+                  (call :(==) :cs Int64(6))
+                  (block)
+                  (if
+                    (call :(==) :cs Int64(5))
+                    (block)
+                    (if
+                      (call :(==) :cs Int64(8))
+                      (block)
+                      (tuple)
+                    )
+                  )
+                )
+                (= :cs Int64(0))
+              )
+              (elseif
+                (block
+                  (call :< :cs Int64(0))
+                )
+                (block
+                  (-= :p Int64(1))
+                )
+              )
+            )
+          )
+        )
+        (=
+          (. :buffer (quote :bufferpos))
+          :p
+        )
+        (if
+          (&&
+            (call :> :cs Int64(0))
+            (&&
+              (call :> :p :p_end)
+              (call :! :is_eof)
+            )
+          )
+          (block
+            (+=
+              :cleared_cols
+              (call
+                :-
+                (call :- :p :p_newline)
+                Int64(1)
+              )
+            )
+            (= :p_newline Int64(0))
+          )
+        )
+        (if
+          (call :< :cs Int64(0))
+          (block
+            (macrocall Symbol("@goto") :__return__)
+          )
+        )
+        (if
+          (||
+            (call :(==) :cs Int64(0))
+            (&&
+              :is_eof
+              (call :> :p :p_end)
+            )
+          )
+          (block
+            (macrocall Symbol("@label") :__return__)
+            (return
+              (block
+                (return
+                  (if
+                    (call :iszero :cs)
+                    (block :nothing)
+                    (block
+                      (= :col :cleared_cols)
+                      (+=
+                        :col
+                        (call
+                          :*
+                          (call :- :p :p_newline)
+                          (call :! :is_eof)
+                        )
+                      )
+                      (=
+                        :error_byte
+                        (if
+                          (call :> :p :p_end)
+                          (block :nothing)
+                          (block :byte)
+                        )
+                      )
+                      (+=
+                        :line_num
+                        (call
+                          :(==)
+                          :error_byte
+                          (call :UInt8 obj:Char)
+                        )
+                      )
+                      (-=
+                        :col
+                        (call
+                          :(==)
+                          :error_byte
+                          (call :UInt8 obj:Char)
+                        )
+                      )
+                      (tuple
+                        :error_byte
+                        (tuple :line_num :col)
+                      )
+                    )
+                  )
+                )
+              )
+            )
+          )
+        )
+        (macrocall Symbol("@goto") :__exec__)
+      )
+    )
+  )
+  (=
+    (call
+      :v
+      (:: :io type:IO)
+    )
+    (block
+      (call
+        :v
+        (call type:NoopStream :io)
+      )
+    )
+  )
+)

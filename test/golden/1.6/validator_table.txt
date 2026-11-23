@@ -1,0 +1,177 @@
+(block
+  (macrocall
+    GlobalRef(Core.@doc)
+    (string "    " :v "(data)::Union{Int, Nothing}\n\nChecks if `data`, interpreted as a bytearray, conforms to the given `Automa.Machine`.\nReturns `nothing` if it does, else the byte index of the first invalid byte.\nIf the machine reached unexpected EOF, returns `0`.\n")
+    (block
+      (function
+        (call :v :data)
+        (block
+          (=
+            (:: :byte :UInt8)
+            UInt8(0)
+          )
+          (=
+            (:: :p :Int)
+            Int64(1)
+          )
+          (=
+            (:: :p_end :Int)
+            (call :sizeof :data)
+          )
+          (=
+            (:: :is_eof :Bool)
+            true
+          )
+          (=
+            (:: :cs :Int)
+            Int64(1)
+          )
+          (macrocall
+            (. :GC (quote Symbol("@preserve")))
+            :data
+            (block
+              (=
+                (::
+                  :mem
+                  (. :Automa (quote :SizedMemory))
+                )
+                (call type:SizedMemory :data)
+              )
+              (while
+                (&&
+                  (call :≤ :p :p_end)
+                  (call :> :cs Int64(0))
+                )
+                (block
+                  (=
+                    :byte
+                    (call
+                      fn:getindex
+                      :mem
+                      (call :+ :p Int64(0))
+                    )
+                  )
+                  (macrocall
+                    Symbol("@inbounds")
+                    (=
+                      #g1
+                      (call
+                        :Int
+                        (ref
+                          Matrix{Int8}(256, 9)#d3f7ec18a0f85725
+                          (call
+                            :+
+                            (call
+                              :<<
+                              (call :- :cs Int64(1))
+                              Int64(8)
+                            )
+                            :byte
+                            Int64(1)
+                          )
+                        )
+                      )
+                    )
+                  )
+                  (macrocall
+                    Symbol("@inbounds")
+                    (=
+                      :cs
+                      (call
+                        :Int
+                        (ref
+                          Matrix{Int8}(256, 9)#1cd76c51bc270751
+                          (call
+                            :+
+                            (call
+                              :<<
+                              (call :- :cs Int64(1))
+                              Int64(8)
+                            )
+                            :byte
+                            Int64(1)
+                          )
+                        )
+                      )
+                    )
+                  )
+                  (tuple)
+                  (+= :p Int64(1))
+                )
+              )
+              (if
+                (&&
+                  :is_eof
+                  (&&
+                    (call :> :p :p_end)
+                    (&&
+                      (call :> :cs Int64(4))
+                      (||
+                        (block
+                          (call
+                            :&
+                            (call :< :cs Int64(69))
+                            (call
+                              :isodd
+                              (call
+                                :>>>
+                                UInt64(11)
+                                (call
+                                  :&
+                                  (call :- :cs Int64(5))
+                                  Int64(63)
+                                )
+                              )
+                            )
+                          )
+                        )
+                        false
+                      )
+                    )
+                  )
+                )
+                (block
+                  (if
+                    (call :(==) :cs Int64(5))
+                    (block)
+                    (if
+                      (call :(==) :cs Int64(6))
+                      (block)
+                      (if
+                        (call :(==) :cs Int64(8))
+                        (block)
+                        (tuple)
+                      )
+                    )
+                  )
+                  (= :cs Int64(0))
+                )
+                (elseif
+                  (block
+                    (call :< :cs Int64(0))
+                  )
+                  (block
+                    (-= :p Int64(1))
+                  )
+                )
+              )
+            )
+          )
+          (return
+            (if
+              (call :iszero :cs)
+              (block :nothing)
+              (elseif
+                (block
+                  (call :> :p :p_end)
+                )
+                (block Int64(0))
+                (block :p)
+              )
+            )
+          )
+        )
+      )
+    )
+  )
+)

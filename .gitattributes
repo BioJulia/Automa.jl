@@ -1,0 +1,2 @@
+# Keep LF line endings, which the golden snapshots are compared with byte for byte.
+test/golden/**/*.txt text eol=lf
