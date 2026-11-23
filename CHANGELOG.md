@@ -1,3 +1,6 @@
+## [Unreleased]
+* Add a benchmark suite of every code generation strategy (`benchmark/benchmarks.jl`)
+
 ## [1.2.0]
 * Add `Base.copy(::RE)` to more easily generate multiple regex with different
   actions
