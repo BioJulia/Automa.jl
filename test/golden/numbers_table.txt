@@ -51,7 +51,7 @@
               (call
                 :Int
                 (ref
-                  Matrix{Int8}(256, 2)#46590b2e40a447a4
+                  Matrix{Int8}(256, 3)#8edb753457ffa9a9
                   (call
                     :+
                     (call
@@ -73,7 +73,7 @@
               (call
                 :Int
                 (ref
-                  Matrix{Int8}(256, 2)#a7f5bdbbc44b9634
+                  Matrix{Int8}(256, 3)#940c9ed906d92142
                   (call
                     :+
                     (call
@@ -91,14 +91,7 @@
           (if
             (call :(==) #g1 Int8(1))
             (block
-              (+= :nwords Int64(1))
-              (&&
-                (call :(==) :nwords Int64(2))
-                (block
-                  (+= :p Int64(1))
-                  (break)
-                )
-              )
+              (call :push! :logger (quote :number))
             )
             (tuple)
           )
@@ -121,7 +114,7 @@
                       :isodd
                       (call
                         :>>>
-                        UInt64(1)
+                        UInt64(5)
                         (call
                           :&
                           (call :- :cs Int64(1))
@@ -140,7 +133,11 @@
           (if
             (call :(==) :cs Int64(1))
             (block)
-            (tuple)
+            (if
+              (call :(==) :cs Int64(3))
+              (block)
+              (tuple)
+            )
           )
           (= :cs Int64(0))
         )
@@ -175,7 +172,7 @@
       )
       (call
         fn:throw_input_error
-        Machine(n_states=2)
+        Machine(n_states=3)
         (call :- :cs)
         #g2
         :mem

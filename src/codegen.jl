@@ -382,12 +382,18 @@ function generate_action_dispatch_code(ctx::CodeGenContext, machine::Machine, ac
     # Enumerate them, by mapping the vector to an integer.
     # This way, each set of actions is mapped to an integer (call it: action int)
     action_ids = Dict{Vector{Symbol},T}()
+    # The set of actions of each action id.
+    action_sets = Vector{Symbol}[]
     for s in traverse(machine.start)
         for (e, t) in s.edges
             if isempty(e.actions)
                 continue
             end
-            id = get!(action_ids, action_names(e.actions), length(action_ids) + 1)
+            names = action_names(e.actions)
+            id = get!(action_ids, names) do
+                push!(action_sets, names)
+                length(action_sets)
+            end
             # In the action table, the current state as well as the input byte gives the
             # action int (see above) to execute on this transition
             for l in e.labels
@@ -399,15 +405,15 @@ function generate_action_dispatch_code(ctx::CodeGenContext, machine::Machine, ac
     default = :()
     # This creates code of the form: If act == 1 (actions in action int == 1)
     # else if act == 2 (... etc)
-    action_dispatch_code = foldr(default, action_ids) do names_id, els
-        names, id = names_id
+    action_dispatch_code = foldr(default, enumerate(action_sets)) do id_names, els
+        id, names = id_names
         _action_code = rewrite_special_macros(;
             ctx=ctx,
             ex=generate_action_code(names, actions),
             at_eof=false,
             cs=nothing
         )
-        return Expr(:if, :($(act) == $(id)), _action_code, els)
+        return Expr(:if, :($(act) == $(T(id))), _action_code, els)
     end
     # Action code is: Get the action int from the state and current input byte
     # Action dispatch code: The thing made above
@@ -418,9 +424,12 @@ end
 function generate_goto_code(ctx::CodeGenContext, machine::Machine, actions::Dict{Symbol,Expr})
     # All the sets of actions (each set being a vector) on edges leading to a
     # given machine node.
-    actions_in = Dict{Node,Set{Vector{Symbol}}}()
+    # They are in the order they are first seen in, so the code doesn't depend on the iteration order of a Set.
+    actions_in = Dict{Node,Vector{Vector{Symbol}}}()
     for s in traverse(machine.start), (e, t) in s.edges
-        push!(get!(actions_in, t, Set{Vector{Symbol}}()), action_names(e.actions))
+        sets = get!(actions_in, t, Vector{Symbol}[])
+        names = action_names(e.actions)
+        names in sets || push!(sets, names)
     end
     # Assign each action a unique name based on the destination node the edge is on,
     # and an integer, e.g. state_2_action_5
@@ -438,7 +447,8 @@ function generate_goto_code(ctx::CodeGenContext, machine::Machine, actions::Dict
     blocks = Expr[]
     for s in traverse(machine.start)
         block = Expr(:block)
-        for (names, label) in action_label[s]
+        for names in get(actions_in, s, Vector{Symbol}[])
+            label = action_label[s][names]
             # These blocks are goto'd directly, when encountering the right edge. Their content
             # if of the form execute action, then go to the state the edge was pointing to
             if isempty(names)
@@ -595,7 +605,8 @@ end
 # Make if/else statements for each state that is an acceptable end state, and execute
 # the actions attached with ending in this state.
 function generate_eof_action_code(ctx::CodeGenContext, machine::Machine, actions::Dict{Symbol,Expr})
-    return foldr(:(), machine.eof_actions) do s_as, els
+    # In state order, so the code doesn't depend on the iteration order of the Dict.
+    return foldr(:(), sort!(collect(machine.eof_actions), by=first)) do s_as, els
         s, as = s_as
         action_code = rewrite_special_macros(;
             ctx=ctx,

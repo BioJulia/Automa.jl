@@ -51,7 +51,7 @@
               (call
                 :Int
                 (ref
-                  Matrix{Int8}(256, 6)#904284b51e394636
+                  Matrix{Int8}(256, 3)#abe4e0c21657005e
                   (call
                     :+
                     (call
@@ -73,7 +73,7 @@
               (call
                 :Int
                 (ref
-                  Matrix{Int8}(256, 6)#ce262018541afb9e
+                  Matrix{Int8}(256, 3)#60bd161cbc74d8d7
                   (call
                     :+
                     (call
@@ -89,28 +89,16 @@
             )
           )
           (if
-            (call :(==) #g1 Int8(2))
+            (call :(==) #g1 Int8(1))
             (block
-              (call :push! :logger (quote :exit_header))
+              (call :push! :logger (quote :all))
             )
             (if
-              (call :(==) #g1 Int8(1))
+              (call :(==) #g1 Int8(2))
               (block
-                (call :push! :logger (quote :enter_header))
+                (call :push! :logger (quote :final))
               )
-              (if
-                (call :(==) #g1 Int8(3))
-                (block
-                  (call :push! :logger (quote :seq))
-                )
-                (if
-                  (call :(==) #g1 Int8(4))
-                  (block
-                    (call :push! :logger (quote :record))
-                  )
-                  (tuple)
-                )
-              )
+              (tuple)
             )
           )
           (+= :p Int64(1))
@@ -132,7 +120,7 @@
                       :isodd
                       (call
                         :>>>
-                        UInt64(33)
+                        UInt64(5)
                         (call
                           :&
                           (call :- :cs Int64(1))
@@ -152,10 +140,8 @@
             (call :(==) :cs Int64(1))
             (block)
             (if
-              (call :(==) :cs Int64(6))
-              (block
-                (call :push! :logger (quote :record))
-              )
+              (call :(==) :cs Int64(3))
+              (block)
               (tuple)
             )
           )
@@ -192,7 +178,7 @@
       )
       (call
         fn:throw_input_error
-        Machine(n_states=6)
+        Machine(n_states=3)
         (call :- :cs)
         #g2
         :mem

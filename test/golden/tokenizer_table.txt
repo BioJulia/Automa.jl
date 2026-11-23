@@ -148,10 +148,10 @@
                     )
                   )
                   (if
-                    (call :(==) #g1 Int8(3))
+                    (call :(==) #g1 Int8(1))
                     (block
                       (= :stop :p)
-                      (= :token UInt32(3))
+                      (= :token UInt32(6))
                     )
                     (if
                       (call :(==) #g1 Int8(2))
@@ -160,34 +160,34 @@
                         (= :token UInt32(2))
                       )
                       (if
-                        (call :(==) #g1 Int8(5))
+                        (call :(==) #g1 Int8(3))
                         (block
                           (= :stop :p)
-                          (= :token UInt32(7))
+                          (= :token UInt32(3))
                         )
                         (if
-                          (call :(==) #g1 Int8(7))
+                          (call :(==) #g1 Int8(4))
                           (block
                             (= :stop :p)
-                            (= :token UInt32(5))
+                            (= :token UInt32(4))
                           )
                           (if
-                            (call :(==) #g1 Int8(4))
+                            (call :(==) #g1 Int8(5))
                             (block
                               (= :stop :p)
-                              (= :token UInt32(4))
+                              (= :token UInt32(7))
                             )
                             (if
-                              (call :(==) #g1 Int8(1))
+                              (call :(==) #g1 Int8(6))
                               (block
                                 (= :stop :p)
-                                (= :token UInt32(6))
+                                (= :token UInt32(1))
                               )
                               (if
-                                (call :(==) #g1 Int8(6))
+                                (call :(==) #g1 Int8(7))
                                 (block
                                   (= :stop :p)
-                                  (= :token UInt32(1))
+                                  (= :token UInt32(5))
                                 )
                                 (tuple)
                               )
@@ -233,13 +233,13 @@
                 )
                 (block
                   (if
-                    (call :(==) :cs Int64(4))
+                    (call :(==) :cs Int64(2))
                     (block)
                     (if
-                      (call :(==) :cs Int64(6))
+                      (call :(==) :cs Int64(4))
                       (block)
                       (if
-                        (call :(==) :cs Int64(2))
+                        (call :(==) :cs Int64(6))
                         (block)
                         (tuple)
                       )

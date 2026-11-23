@@ -39,7 +39,11 @@
         (if
           (call :(==) :cs Int64(2))
           (macrocall Symbol("@goto") :state_case_2)
-          (macrocall Symbol("@goto") :exit)
+          (if
+            (call :(==) :cs Int64(3))
+            (macrocall Symbol("@goto") :state_case_3)
+            (macrocall Symbol("@goto") :exit)
+          )
         )
       )
       (macrocall Symbol("@label") :state_1)
@@ -62,18 +66,18 @@
       )
       (if
         (&&
-          (call :in :byte UnitRange{UInt8}(97:122))
-          (&&
-            (block true)
-            true
-          )
+          (call :in :byte UnitRange{UInt8}(48:57))
+          true
         )
-        (macrocall Symbol("@goto") :state_2)
+        (macrocall Symbol("@goto") :state_2_action_1)
         (block
           (= :cs Int64(-1))
           (macrocall Symbol("@goto") :exit)
         )
       )
+      (macrocall Symbol("@label") :state_2_action_1)
+      (call :push! :logger (quote :number))
+      (macrocall Symbol("@goto") :state_2)
       (macrocall Symbol("@label") :state_2)
       (+= :p Int64(1))
       (if
@@ -115,8 +119,8 @@
                   :|
                   (call
                     :&
-                    (call :>= #g3 UInt8(97))
-                    (call :<= #g3 UInt8(122))
+                    (call :>= #g3 UInt8(48))
+                    (call :<= #g3 UInt8(57))
                   )
                   false
                 )
@@ -148,7 +152,7 @@
             )
           )
           (||
-            (call :in :byte UnitRange{UInt8}(97:122))
+            (call :in :byte UnitRange{UInt8}(48:57))
             (break)
           )
           (+= :p Int64(1))
@@ -163,12 +167,106 @@
       )
       (if
         (&&
-          (call :(==) :byte UInt8(32))
+          (call :(==) :byte UInt8(44))
           true
         )
-        (macrocall Symbol("@goto") :state_1)
+        (macrocall Symbol("@goto") :state_3)
         (block
           (= :cs Int64(-2))
+          (macrocall Symbol("@goto") :exit)
+        )
+      )
+      (macrocall Symbol("@label") :state_3)
+      (+= :p Int64(1))
+      (if
+        (call :> :p :p_end)
+        (block
+          (= :cs Int64(3))
+          (macrocall Symbol("@goto") :exit)
+        )
+      )
+      (macrocall Symbol("@label") :state_case_3)
+      (while
+        (call
+          :<
+          (call :+ :p Int64(30))
+          :p_end
+        )
+        (block
+          (= #g4 true)
+          (for
+            (=
+              #g5
+              (call :(:) Int64(0) Int64(31))
+            )
+            (block
+              (=
+                #g6
+                (macrocall
+                  Symbol("@inbounds")
+                  (call
+                    :getindex
+                    :mem
+                    (call :+ :p #g5)
+                  )
+                )
+              )
+              (&=
+                #g4
+                (call
+                  :|
+                  (call :(==) #g6 UInt8(32))
+                  false
+                )
+              )
+            )
+          )
+          (||
+            #g4
+            (break)
+          )
+          (+= :p Int64(32))
+        )
+      )
+      (while
+        true
+        (block
+          (if
+            (call :> :p :p_end)
+            (block
+              (= :cs Int64(3))
+              (macrocall Symbol("@goto") :exit)
+            )
+          )
+          (=
+            :byte
+            (macrocall
+              Symbol("@inbounds")
+              (call :getindex :mem :p)
+            )
+          )
+          (||
+            (call :(==) :byte UInt8(32))
+            (break)
+          )
+          (+= :p Int64(1))
+        )
+      )
+      (=
+        :byte
+        (macrocall
+          Symbol("@inbounds")
+          (call :getindex :mem :p)
+        )
+      )
+      (if
+        (&&
+          (call :in :byte UnitRange{UInt8}(48:57))
+          true
+        )
+        (macrocall Symbol("@goto") :state_2_action_1)
+        (block
+          (= :cs Int64(-3))
           (macrocall Symbol("@goto") :exit)
         )
       )
@@ -189,7 +287,7 @@
                       :isodd
                       (call
                         :>>>
-                        UInt64(1)
+                        UInt64(5)
                         (call
                           :&
                           (call :- :cs Int64(1))
@@ -208,7 +306,11 @@
           (if
             (call :(==) :cs Int64(1))
             (block)
-            (tuple)
+            (if
+              (call :(==) :cs Int64(3))
+              (block)
+              (tuple)
+            )
           )
           (= :cs Int64(0))
         )
@@ -226,7 +328,7 @@
         )
       )
       (=
-        #g4
+        #g7
         (if
           (call :> :p :p_end)
           :nothing
@@ -235,9 +337,9 @@
       )
       (call
         fn:throw_input_error
-        Machine(n_states=2)
+        Machine(n_states=3)
         (call :- :cs)
-        #g4
+        #g7
         :mem
         :p
       )

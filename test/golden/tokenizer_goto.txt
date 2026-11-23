@@ -174,7 +174,7 @@
                       (call :(==) :byte UInt8(34))
                       true
                     )
-                    (macrocall Symbol("@goto") :state_2_action_3)
+                    (macrocall Symbol("@goto") :state_2_action_1)
                     (if
                       (&&
                         (call :(==) :byte UInt8(40))
@@ -186,13 +186,13 @@
                           (call :(==) :byte UInt8(41))
                           true
                         )
-                        (macrocall Symbol("@goto") :state_2_action_4)
+                        (macrocall Symbol("@goto") :state_2_action_3)
                         (if
                           (&&
                             (call :(==) :byte UInt8(44))
                             true
                           )
-                          (macrocall Symbol("@goto") :state_2_action_1)
+                          (macrocall Symbol("@goto") :state_2_action_4)
                           (if
                             (&&
                               (call :(==) :byte UInt8(97))
@@ -334,7 +334,7 @@
                   (call :(==) :byte UInt8(33))
                   true
                 )
-                (macrocall Symbol("@goto") :state_6_action_2)
+                (macrocall Symbol("@goto") :state_6_action_1)
                 (block
                   (= :cs Int64(-5))
                   (macrocall Symbol("@goto") :exit)
@@ -342,11 +342,11 @@
               )
               (macrocall Symbol("@label") :state_6_action_1)
               (= :stop :p)
-              (= :token UInt32(5))
+              (= :token UInt32(1))
               (macrocall Symbol("@goto") :state_6)
               (macrocall Symbol("@label") :state_6_action_2)
               (= :stop :p)
-              (= :token UInt32(1))
+              (= :token UInt32(5))
               (macrocall Symbol("@goto") :state_6)
               (macrocall Symbol("@label") :state_6)
               (+= :p Int64(1))
@@ -389,7 +389,7 @@
                     (call :(==) :byte UInt8(33))
                     true
                   )
-                  (macrocall Symbol("@goto") :state_6_action_2)
+                  (macrocall Symbol("@goto") :state_6_action_1)
                   (block
                     (= :cs Int64(-6))
                     (macrocall Symbol("@goto") :exit)
@@ -482,7 +482,7 @@
                     (call :(==) :byte UInt8(33))
                     true
                   )
-                  (macrocall Symbol("@goto") :state_6_action_2)
+                  (macrocall Symbol("@goto") :state_6_action_1)
                   (if
                     (&&
                       (call :(==) :byte UInt8(98))
@@ -540,13 +540,13 @@
                     (call :(==) :byte UInt8(33))
                     true
                   )
-                  (macrocall Symbol("@goto") :state_6_action_2)
+                  (macrocall Symbol("@goto") :state_6_action_1)
                   (if
                     (&&
                       (call :(==) :byte UInt8(99))
                       true
                     )
-                    (macrocall Symbol("@goto") :state_6_action_1)
+                    (macrocall Symbol("@goto") :state_6_action_2)
                     (block
                       (= :cs Int64(-7))
                       (macrocall Symbol("@goto") :exit)
@@ -556,7 +556,7 @@
               )
               (macrocall Symbol("@label") :state_2_action_1)
               (= :stop :p)
-              (= :token UInt32(4))
+              (= :token UInt32(6))
               (macrocall Symbol("@goto") :state_2)
               (macrocall Symbol("@label") :state_2_action_2)
               (= :stop :p)
@@ -564,11 +564,11 @@
               (macrocall Symbol("@goto") :state_2)
               (macrocall Symbol("@label") :state_2_action_3)
               (= :stop :p)
-              (= :token UInt32(6))
+              (= :token UInt32(3))
               (macrocall Symbol("@goto") :state_2)
               (macrocall Symbol("@label") :state_2_action_4)
               (= :stop :p)
-              (= :token UInt32(3))
+              (= :token UInt32(4))
               (macrocall Symbol("@goto") :state_2)
               (macrocall Symbol("@label") :state_2)
               (+= :p Int64(1))
@@ -624,13 +624,13 @@
                 )
                 (block
                   (if
-                    (call :(==) :cs Int64(4))
+                    (call :(==) :cs Int64(2))
                     (block)
                     (if
-                      (call :(==) :cs Int64(6))
+                      (call :(==) :cs Int64(4))
                       (block)
                       (if
-                        (call :(==) :cs Int64(2))
+                        (call :(==) :cs Int64(6))
                         (block)
                         (tuple)
                       )
