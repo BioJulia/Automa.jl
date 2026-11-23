@@ -2,11 +2,10 @@
 # ======================
 #
 # Defines `SUITE`, a `BenchmarkGroup` in the layout that BenchmarkTools, PkgBenchmark and AirspeedVelocity expect.
-# Run it, from the repository, with
+# Run it locally, against one or more revisions, with
 #
-#     julia -e 'using Pkg; Pkg.activate(temp=true); Pkg.develop(path=".");
-#               Pkg.add(["BenchmarkTools", "TranscodingStreams"]);
-#               include("benchmark/benchmarks.jl"); display(run(SUITE))'
+#     julia --project=benchmark benchmark/run.jl                    # this working tree
+#     julia --project=benchmark benchmark/run.jl --compare master   # master and this working tree
 #
 # Layout: SUITE[group][workload][strategy][input]
 #   group     "runtime" (the generated code) or "codegen" (generating it)
