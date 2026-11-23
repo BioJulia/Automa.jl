@@ -7,6 +7,8 @@
 #     julia --project=benchmark benchmark/run.jl                    # this working tree
 #     julia --project=benchmark benchmark/run.jl --compare master   # master and this working tree
 #
+# CI runs it on every pull request, and by hand on any two revisions (.github/workflows/Benchmark.yml).
+#
 # Layout: SUITE[group][workload][strategy][input]
 #   group     "runtime" (the generated code) or "codegen" (generating it)
 #   strategy  "table" or "goto"

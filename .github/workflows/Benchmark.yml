@@ -1,0 +1,42 @@
+name: Benchmark
+
+# Benchmarks the pull request against its base, with the PR's benchmark/benchmarks.jl run on both revisions, and writes the tables (time and memory, with ratios) to the job summary.
+# The base is the PR's base commit, not the default branch, so a PR stacked on another shows only its own change.
+#
+# This runs on `pull_request`, with read-only permissions, so code from forks never runs with write access.
+# Once this file is on the default branch, run it by hand with `gh workflow run Benchmark.yml --ref <branch> -f base=<revision>`.
+# The results are in the job summary of the "Benchmark" check.
+# CI runners are noisy: treat ratios within about 10% as noise, and confirm a change with
+#     julia --project=benchmark benchmark/run.jl --compare <base>
+
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      base:
+        description: Revision to compare against
+        default: master
+      head:
+        description: Revision to benchmark (default the branch the run is started on)
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: benchmark-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      # The action checks out the PR head, or the branch of a manual run, itself.
+      - uses: MilesCranmer/AirspeedVelocity.jl@action-v1.3.0
+        with:
+          julia-version: '1'
+          rev: ${{ github.event.pull_request.base.sha || inputs.base }},${{ github.event.pull_request.head.sha || inputs.head || github.sha }}
+          script: benchmark/benchmarks.jl
+          extra-pkgs: TranscodingStreams
+          job-summary: 'true'
