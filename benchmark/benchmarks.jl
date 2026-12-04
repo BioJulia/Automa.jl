@@ -10,7 +10,7 @@
 # CI runs it on every pull request, and by hand on any two revisions (.github/workflows/Benchmark.yml).
 #
 # Layout: SUITE[group][workload][strategy][input]
-#   group     "runtime" (the generated code) or "codegen" (generating it)
+#   group     "runtime" (the generated code) or "codegen" (Automa generating it)
 #   strategy  "table" or "goto"
 #   input     the type of `data`
 #
@@ -266,15 +266,17 @@ end
 # Code generation
 # ---------------
 
+# Automa's two steps: `compile` makes a machine from regexes, and `generate_code` makes code from a machine.
+# Julia compiling that code isn't timed, as it depends on Julia as much as on Automa.
 SUITE["codegen"] = BenchmarkGroup()
 let w = last(WORKLOADS[3])
+    group = SUITE["codegen"]["regex_to_machine"] = BenchmarkGroup()
+    group["tsv"] = @benchmarkable compile($(w.regex))
+    group["tokenizer"] = @benchmarkable compile($TOKENS)
     machine = compile(w.regex)
-    group = SUITE["codegen"]["generate_code"] = BenchmarkGroup()
+    group = SUITE["codegen"]["machine_to_code"] = BenchmarkGroup()
     for strategy in STRATEGIES
         ctx = strategy_context(strategy)
         group[strategy] = @benchmarkable generate_code($ctx, $machine, $(w.actions))
     end
-    SUITE["codegen"]["compile"] = BenchmarkGroup()
-    SUITE["codegen"]["compile"]["tsv"] = @benchmarkable compile($(w.regex))
-    SUITE["codegen"]["compile"]["tokenizer"] = @benchmarkable compile($TOKENS)
 end
