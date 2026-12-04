@@ -192,6 +192,8 @@ for (wname, w) in WORKLOADS
         group[strategy] = BenchmarkGroup()
         for (iname, make) in inputs(strategy)
             # Every strategy and input must agree, and accept the workload.
+            # `eval` defined `f` after this loop started, so since Julia 1.12 the loop can only call it through `invokelatest`.
+            # The benchmarks run later, so they call it directly.
             result = Base.invokelatest(f, make(w.data))
             expected === nothing && (expected = result)
             result == expected || error("$wname/$strategy/$iname: got $result, expected $expected")
@@ -244,7 +246,7 @@ let
         print(io, rand(rng, words))
     end
     s = String(take!(io))
-    Base.invokelatest(count_tokens, s, Val(1)) == Base.invokelatest(count_tokens, s, Val(2)) || error("tokenizers disagree")
+    count_tokens(s, Val(1)) == count_tokens(s, Val(2)) || error("tokenizers disagree")
     group = SUITE["runtime"]["tokenizer"] = BenchmarkGroup()
     group["goto"] = @benchmarkable count_tokens($s, Val(1))
     group["table"] = @benchmarkable count_tokens($s, Val(2))
@@ -253,10 +255,9 @@ end
 # Streaming readers, over a TranscodingStreams buffer
 let w = last(WORKLOADS[1])
     group = SUITE["runtime"]["io_validator"] = BenchmarkGroup()
-    eval(generate_io_validator(:io_validate_goto, w.regex; goto=true))
-    eval(generate_io_validator(:io_validate_table, w.regex; goto=false))
-    for strategy in ["goto", "table"]
-        f = Base.invokelatest(getfield, @__MODULE__, Symbol(:io_validate_, strategy))
+    for (strategy, goto) in ["goto" => true, "table" => false]
+        f = eval(generate_io_validator(Symbol(:io_validate_, strategy), w.regex; goto=goto))
+        # As in the runtime loop, `eval` defined `f` after this block started.
         Base.invokelatest(f, NoopStream(IOBuffer(w.data))) === nothing || error("io validator rejected the workload")
         group[strategy] = @benchmarkable $f(io) setup=(io = NoopStream(IOBuffer($(w.data)))) evals=1
     end
