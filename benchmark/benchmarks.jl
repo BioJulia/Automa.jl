@@ -18,6 +18,7 @@
 
 using Automa
 using BenchmarkTools
+using StableRNGs: StableRNG
 using TranscodingStreams: NoopStream
 
 const FULL = get(ENV, "AUTOMA_BENCH_FULL", "0") == "1"
@@ -52,15 +53,10 @@ function bench(f, make, bytes)
     return @benchmarkable $f($data)
 end
 
-# A deterministic pseudo-random generator, so the data is the same on every revision.
-mutable struct LCG
-    x::UInt64
-end
-next!(r::LCG, n::Integer) = (r.x = r.x * 6364136223846793005 + 1442695040888963407; Int((r.x >> 33) % n) + 1)
-pick!(r::LCG, xs) = xs[next!(r, length(xs))]
-
 # Workloads
 # ---------
+
+# The data is drawn from a `StableRNG`, so it is the same on every revision and Julia version.
 
 struct Workload
     regex::Automa.RegExp.RE
@@ -76,14 +72,14 @@ Workload(regex, data) = Workload(regex, data, nothing, :(), :(nothing), true)
 
 # Long runs of bytes in a state that loops to itself: FASTA records with 60-byte lines.
 function fasta_workload()
-    rng = LCG(1)
+    rng = StableRNG(1)
     io = IOBuffer()
     i = 0
     while position(io) < NBYTES
         i += 1
         print(io, ">seq", i, "\n")
         for _ in 1:20
-            write(io, UInt8[pick!(rng, b"ACGT") for _ in 1:60], '\n')
+            write(io, UInt8[rand(rng, b"ACGT") for _ in 1:60], '\n')
         end
     end
     regex = rep(re">" * re"[a-z0-9]+" * re"\n" * rep1(re"[ACGT]+" * re"\n"))
@@ -92,22 +88,22 @@ end
 
 # Short runs: small integers separated by commas and newlines.
 function csv_workload()
-    rng = LCG(2)
+    rng = StableRNG(2)
     io = IOBuffer()
     while position(io) < NBYTES
-        print(io, next!(rng, 1000) - 1, pick!(rng, b",,,,\n") |> Char)
+        print(io, rand(rng, 0:999), rand(rng, b",,,,\n") |> Char)
     end
     return Workload(rep(re"[0-9]+" * re"[,\n]"), take!(io))
 end
 
 # Actions on most bytes: a TSV file whose fields are counted and measured.
 function tsv_workload()
-    rng = LCG(3)
+    rng = StableRNG(3)
     io = IOBuffer()
     print(io, "name\tposition\tscore\tsequence\n")
     while position(io) < NBYTES
-        print(io, "chr", next!(rng, 22), '\t', next!(rng, 10^6), '\t', next!(rng, 100), '\t')
-        write(io, UInt8[pick!(rng, b"ACGT") for _ in 1:next!(rng, 30)], '\n')
+        print(io, "chr", rand(rng, 1:22), '\t', rand(rng, 1:10^6), '\t', rand(rng, 1:100), '\t')
+        write(io, UInt8[rand(rng, b"ACGT") for _ in 1:rand(rng, 1:30)], '\n')
     end
     regex = let
         name = onexit!(onenter!(re"[^\t\r\n]+", :mark), :name)
@@ -128,10 +124,10 @@ end
 
 # Preconditions on every word (goto code only).
 function precond_workload()
-    rng = LCG(4)
+    rng = StableRNG(4)
     io = IOBuffer()
     while position(io) < NBYTES
-        write(io, UInt8[pick!(rng, b"abcdefghij") for _ in 1:next!(rng, 12)], ' ')
+        write(io, UInt8[rand(rng, b"abcdefghij") for _ in 1:rand(rng, 1:12)], ' ')
     end
     regex = let
         word = re"[a-z]+"
@@ -150,10 +146,10 @@ const BYTESETS = [
     "mixed" => (re"([A-Za-z\*-]*\r?\n)*", r"^(?:[A-Za-z\*-]*\r?\n)*$"),
 ]
 const BYTESET_DATA = let
-    rng = LCG(6)
+    rng = StableRNG(6)
     io = IOBuffer()
     while position(io) < NBYTES
-        write(io, UInt8[pick!(rng, b"ACGTacgt") for _ in 1:60], '\n')
+        write(io, UInt8[rand(rng, b"ACGTacgt") for _ in 1:60], '\n')
     end
     take!(io)
 end
@@ -241,11 +237,11 @@ function count_tokens(data, ::Val{V}) where {V}
     return n
 end
 let
-    rng = LCG(5)
+    rng = StableRNG(5)
     words = ["foo", "bar_baz", "x1", "42", "(", ")", ",", "\"a string\"", " ", "  ", "\n"]
     io = IOBuffer()
     while position(io) < NBYTES
-        print(io, pick!(rng, words))
+        print(io, rand(rng, words))
     end
     s = String(take!(io))
     Base.invokelatest(count_tokens, s, Val(1)) == Base.invokelatest(count_tokens, s, Val(2)) || error("tokenizers disagree")

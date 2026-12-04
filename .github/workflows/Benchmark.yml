@@ -38,5 +38,5 @@ jobs:
           julia-version: '1'
           rev: ${{ github.event.pull_request.base.sha || inputs.base }},${{ github.event.pull_request.head.sha || inputs.head || github.sha }}
           script: benchmark/benchmarks.jl
-          extra-pkgs: TranscodingStreams
+          extra-pkgs: StableRNGs,TranscodingStreams
           job-summary: 'true'
