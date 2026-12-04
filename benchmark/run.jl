@@ -56,7 +56,7 @@ function benchmark(rev, opts)
         using Pkg
         Pkg.activate($(repr(env)); io=devnull)
         Pkg.develop(path=$(repr(path)); io=devnull)
-        Pkg.add(["BenchmarkTools", "TranscodingStreams"]; io=devnull)
+        Pkg.add(["BenchmarkTools", "StableRNGs", "TranscodingStreams"]; io=devnull)
         include($(repr(SCRIPT)))
         filter_str = $(repr(opts["filter"]))
         suite = SUITE
