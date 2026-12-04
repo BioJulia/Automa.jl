@@ -2,6 +2,8 @@
 * Add a benchmark suite of every code generation strategy (`benchmark/benchmarks.jl`)
 * Add a benchmark runner (`benchmark/run.jl`) that compares git revisions
 * Benchmark each pull request against its base in CI, or any two revisions by hand
+* Add golden snapshots of the generated code (`test/golden`)
+* Generate the same code on every Julia version
 
 ## [1.2.0]
 * Add `Base.copy(::RE)` to more easily generate multiple regex with different

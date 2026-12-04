@@ -1,0 +1,351 @@
+(block
+  (function
+    (where
+      (call
+        (. :Base (quote :iterate))
+        (::
+          :tokenizer
+          (curly type:Tokenizer type:UInt32 :D Int64(1))
+        )
+        (kw
+          :state
+          (tuple
+            Int64(1)
+            (call :Int32 Int64(1))
+            UInt32(0)
+          )
+        )
+      )
+      :D
+    )
+    (block
+      (=
+        :data
+        (. :tokenizer (quote :data))
+      )
+      (=
+        (tuple :start :len :token)
+        :state
+      )
+      (&&
+        (call
+          :>
+          :start
+          (call :sizeof :data)
+        )
+        (return :nothing)
+      )
+      (if
+        (call :!== :token UInt32(0))
+        (block
+          (return
+            (tuple
+              :state
+              (tuple
+                (call :+ :start :len)
+                (call :Int32 Int64(0))
+                UInt32(0)
+              )
+            )
+          )
+        )
+      )
+      (=
+        (:: :byte :UInt8)
+        UInt8(0)
+      )
+      (=
+        (:: :p :Int)
+        Int64(1)
+      )
+      (=
+        (:: :p_end :Int)
+        (call :sizeof :data)
+      )
+      (=
+        (:: :is_eof :Bool)
+        true
+      )
+      (=
+        (:: :cs :Int)
+        Int64(1)
+      )
+      (= :token_start :start)
+      (= :stop Int64(0))
+      (= :token UInt32(0))
+      (while
+        true
+        (block
+          (= :p :token_start)
+          (= :cs Int64(1))
+          (macrocall
+            (. :GC (quote Symbol("@preserve")))
+            :data
+            (block
+              (=
+                (::
+                  :mem
+                  (. :Automa (quote :SizedMemory))
+                )
+                (call type:SizedMemory :data)
+              )
+              (while
+                (&&
+                  (call :≤ :p :p_end)
+                  (call :> :cs Int64(0))
+                )
+                (block
+                  (=
+                    :byte
+                    (call
+                      fn:getindex
+                      :mem
+                      (call :+ :p Int64(0))
+                    )
+                  )
+                  (macrocall
+                    Symbol("@inbounds")
+                    (=
+                      #g1
+                      (call
+                        :Int
+                        (ref
+                          Matrix{Int8}(256, 7)#f1e15f86e1f7565e
+                          (call
+                            :+
+                            (call
+                              :<<
+                              (call :- :cs Int64(1))
+                              Int64(8)
+                            )
+                            :byte
+                            Int64(1)
+                          )
+                        )
+                      )
+                    )
+                  )
+                  (macrocall
+                    Symbol("@inbounds")
+                    (=
+                      :cs
+                      (call
+                        :Int
+                        (ref
+                          Matrix{Int8}(256, 7)#7e0cd715cdf90587
+                          (call
+                            :+
+                            (call
+                              :<<
+                              (call :- :cs Int64(1))
+                              Int64(8)
+                            )
+                            :byte
+                            Int64(1)
+                          )
+                        )
+                      )
+                    )
+                  )
+                  (if
+                    (call :(==) #g1 Int8(1))
+                    (block
+                      (= :stop :p)
+                      (= :token UInt32(6))
+                    )
+                    (if
+                      (call :(==) #g1 Int8(2))
+                      (block
+                        (= :stop :p)
+                        (= :token UInt32(2))
+                      )
+                      (if
+                        (call :(==) #g1 Int8(3))
+                        (block
+                          (= :stop :p)
+                          (= :token UInt32(3))
+                        )
+                        (if
+                          (call :(==) #g1 Int8(4))
+                          (block
+                            (= :stop :p)
+                            (= :token UInt32(4))
+                          )
+                          (if
+                            (call :(==) #g1 Int8(5))
+                            (block
+                              (= :stop :p)
+                              (= :token UInt32(7))
+                            )
+                            (if
+                              (call :(==) #g1 Int8(6))
+                              (block
+                                (= :stop :p)
+                                (= :token UInt32(1))
+                              )
+                              (if
+                                (call :(==) #g1 Int8(7))
+                                (block
+                                  (= :stop :p)
+                                  (= :token UInt32(5))
+                                )
+                                (tuple)
+                              )
+                            )
+                          )
+                        )
+                      )
+                    )
+                  )
+                  (+= :p Int64(1))
+                )
+              )
+              (if
+                (&&
+                  :is_eof
+                  (&&
+                    (call :> :p :p_end)
+                    (&&
+                      (call :> :cs Int64(1))
+                      (||
+                        (block
+                          (call
+                            :&
+                            (call :< :cs Int64(66))
+                            (call
+                              :isodd
+                              (call
+                                :>>>
+                                UInt64(21)
+                                (call
+                                  :&
+                                  (call :- :cs Int64(2))
+                                  Int64(63)
+                                )
+                              )
+                            )
+                          )
+                        )
+                        false
+                      )
+                    )
+                  )
+                )
+                (block
+                  (if
+                    (call :(==) :cs Int64(2))
+                    (block)
+                    (if
+                      (call :(==) :cs Int64(4))
+                      (block)
+                      (if
+                        (call :(==) :cs Int64(6))
+                        (block)
+                        (tuple)
+                      )
+                    )
+                  )
+                  (= :cs Int64(0))
+                )
+                (elseif
+                  (block
+                    (call :< :cs Int64(0))
+                  )
+                  (block
+                    (-= :p Int64(1))
+                  )
+                )
+              )
+            )
+          )
+          (= :cs Int64(1))
+          (if
+            (call :!== :token UInt32(0))
+            (block
+              (=
+                :found_token
+                (tuple
+                  :token_start
+                  (call
+                    :%
+                    (call
+                      :+
+                      (call :- :stop :token_start)
+                      Int64(1)
+                    )
+                    :Int32
+                  )
+                  :token
+                )
+              )
+              (if
+                (call :< :start :token_start)
+                (block
+                  (=
+                    :error_state
+                    (tuple
+                      :start
+                      (call
+                        :%
+                        (call :- :token_start :start)
+                        :Int32
+                      )
+                      UInt32(0)
+                    )
+                  )
+                  (return
+                    (tuple :error_state :found_token)
+                  )
+                )
+                (block
+                  (return
+                    (tuple
+                      :found_token
+                      (tuple
+                        (call :+ :stop Int64(1))
+                        (call :Int32 Int64(0))
+                        UInt32(0)
+                      )
+                    )
+                  )
+                )
+              )
+            )
+            (block
+              (if
+                (call :> :p :p_end)
+                (block
+                  (=
+                    :error_state
+                    (tuple
+                      :start
+                      (call
+                        :%
+                        (call :- :p :start)
+                        :Int32
+                      )
+                      UInt32(0)
+                    )
+                  )
+                  (return
+                    (tuple
+                      :error_state
+                      (tuple
+                        (call :+ :p_end Int64(1))
+                        (call :Int32 Int64(0))
+                        UInt32(0)
+                      )
+                    )
+                  )
+                )
+                (block
+                  (+= :token_start Int64(1))
+                )
+              )
+            )
+          )
+        )
+      )
+    )
+  )
+)
