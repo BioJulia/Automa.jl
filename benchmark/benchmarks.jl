@@ -43,7 +43,9 @@ const STRATEGIES = ["table", "goto"]
 # ------
 
 # The inputs each strategy reads, as name => (bytes -> input).
-inputs(strategy) = ["Vector" => identity, "String" => b -> String(copy(b))]
+# The code reads its input through a pointer, so the type that holds the bytes doesn't change it.
+# If it reads through a `MemoryRef` instead, which may tell the compiler more about aliasing, benchmark a `String` too.
+inputs(strategy) = ["Vector" => identity]
 
 function bench(f, make, bytes)
     data = make(bytes)
